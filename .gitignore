@@ -5,6 +5,10 @@
 
 !.gitignore
 !README.md
+!AGENTS.md
+!.cursor/
+!.cursor/rules/
+!.cursor/rules/00-project-guardrails.mdc
 !eu_ai_act_conformity_v1.json
 !gdpr_dpia_v1.json
 !porto*.png

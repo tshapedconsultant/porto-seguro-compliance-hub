@@ -1,0 +1,12 @@
+---
+description: Guardrails del hub de compliance Porto Seguro. Lee AGENTS.md antes de editar.
+alwaysApply: true
+---
+
+# Guardrails del proyecto
+
+Lee `AGENTS.md` antes de modificar el repositorio. Ahí están la arquitectura, los comandos y los límites.
+
+La autorización de inferencia y el enrutado de supervisión están en `src/control_plane/`, no en un modelo de lenguaje. No cambies métricas de hold-out ni los JSON de evidencia sin una ejecución de entrenamiento que lo justifique. No describas este repo como una conformidad firmada del EU AI Act.
+
+Antes de aceptar un cambio: inspecciona el código y los tests, no inventes APIs, no subas secretos, añade un test de regresión al corregir un defecto y ejecuta la suite de gobernanza que lista `AGENTS.md`. No borres tests ni ocultes fallos.

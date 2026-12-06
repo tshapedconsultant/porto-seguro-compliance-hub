@@ -403,6 +403,18 @@ python api_server.py
 
 ---
 
+## Desarrollo asistido por IA
+
+Las instrucciones persistentes están en `AGENTS.md` y en `.cursor/rules/00-project-guardrails.mdc`. El plano de control (`execute_guarded`) autoriza la inferencia; no hay un LLM tomando esa decisión.
+
+Un evaluador puede comprobar:
+
+- El job `tests` de `.github/workflows/ci.yml` ejecuta la suite de gobernanza en cada push y pull request a `master`.
+- La suite ML solo corre si el diff toca rutas de modelo, en el cron de los domingos, o en un `workflow_dispatch` con `suite=release`.
+- Los JSON de evidencia y las métricas de hold-out no se reescriben para adornar documentación.
+
+No hay una cifra de código generado por IA en este repositorio.
+
 ## Let's Talk
 
 This project is a **production-oriented Responsible AI reference architecture** for regulated industries — designed to support technical due diligence and AI governance assessments from compliance, actuarial, and cybersecurity stakeholders.

@@ -29,9 +29,13 @@ jobs:
       - name: Install test extras
         run: |
           pip install -r requirements_streamlit.txt -r requirements_api.txt
-          pip install pytest pandas numpy
+          pip install pytest pytest-cov pandas numpy
       - name: Governance and control-plane tests
-        run: python -m pytest tests/test_dpia_workspace.py tests/test_control_plane.py tests/test_control_plane_security.py tests/test_api_security.py tests/test_import_surface.py tests/test_gdpr_evidence.py tests/test_monitoring_slos.py -q
+        run: |
+          python -m pytest tests/test_dpia_workspace.py tests/test_control_plane.py tests/test_control_plane_security.py tests/test_api_security.py tests/test_import_surface.py tests/test_gdpr_evidence.py tests/test_monitoring_slos.py -q \
+            --cov=src/control_plane --cov=src/governance --cov=api_server --cov=utils.client_ip \
+            --cov-report=term-missing --cov-report=json:coverage.json
+          python scripts/coverage_gate.py governance
       - name: Import surface
         run: python -c "from utils.data_loaders import load_model_info; import api_server; from src.control_plane.runtime import execute_guarded; assert api_server.app is not None"
 
@@ -82,7 +86,7 @@ jobs:
           CHANGED=$(git diff --name-only "$BASE" "$HEAD")
           echo "Changed files:"
           echo "$CHANGED"
-          PATTERN='^(src/models/|src/data_processing/|src/monitoring/|tests/test_.*ebm|tests/test_feature|tests/test_drift|tests/test_model|tests/test_robust|tests/test_fairness|tests/test_proper|tests/test_synthetic_robust|requirements-ml\.|run_training)'
+          PATTERN='^(src/models/|src/data_processing/|src/monitoring/|tests/test_.*ebm|tests/test_feature|tests/test_drift|tests/test_model|tests/test_robust|tests/test_fairness|tests/test_proper|tests/test_synthetic_robust|requirements-ml\.|run_training|scripts/coverage_gate\.py)'
           if echo "$CHANGED" | grep -E "$PATTERN" >/dev/null; then
             echo "ml=true" >> "$GITHUB_OUTPUT"
           else
@@ -106,16 +110,19 @@ jobs:
           else
             pip install -r requirements-ml.txt
           fi
+          pip install pytest-cov
       - name: Synthetic EBM / FE / drift / robustness suite
-        run: >
-          python -m pytest
-          tests/test_feature_engineering.py
-          tests/test_proper_pipeline.py
-          tests/test_ebm_pipeline.py
-          tests/test_drift_monitoring.py
-          tests/test_model_evaluation.py
-          tests/test_robustness.py
-          tests/test_fairness_subgroups.py
-          tests/test_synthetic_robustness.py
-          -q
-          --tb=short
+        run: |
+          python -m pytest \
+            tests/test_feature_engineering.py \
+            tests/test_proper_pipeline.py \
+            tests/test_ebm_pipeline.py \
+            tests/test_drift_monitoring.py \
+            tests/test_model_evaluation.py \
+            tests/test_robustness.py \
+            tests/test_fairness_subgroups.py \
+            tests/test_synthetic_robustness.py \
+            -q --tb=short \
+            --cov=src/models --cov=src/data_processing --cov=src/monitoring \
+            --cov-report=term-missing --cov-report=json:coverage.json
+          python scripts/coverage_gate.py ml

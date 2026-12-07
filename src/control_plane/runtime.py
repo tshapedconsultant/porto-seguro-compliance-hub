@@ -321,6 +321,9 @@ def get_runtime() -> ReferenceRuntime:
     Corrupt policy files fail closed; missing files may use bundled defaults.
     Set ``CONTROL_PLANE_STRICT=true`` to refuse init when worker env > 1 or when
     multiple recent FS lease heartbeats exist under ``CONTROL_PLANE_LEASE_DIR``.
+    Without that setting, more than one configured worker is logged and startup
+    continues. A corrupt ``policies.json`` still raises ``json.JSONDecodeError``
+    in either mode.
     """
     global _default_runtime
     if _default_runtime is None:

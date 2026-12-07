@@ -19,8 +19,14 @@ AUTH_FILES = (
     "src/control_plane/control_generator.py",
     "src/control_plane/default_policies.py",
     "src/control_plane/evaluator.py",
+    "src/control_plane/runtime.py",
     "src/control_plane/store.py",
 )
+# Individual floors, separate from the 85% aggregate above.
+AUTH_CRITICAL = {
+    "src/control_plane/approvals.py": 90.0,
+    "src/control_plane/runtime.py": 90.0,
+}
 API_MIN = 85.0
 API_FILE = "utils/client_ip.py"
 ML_MIN = 80.0
@@ -69,6 +75,17 @@ def governance(files: dict) -> int:
     print(f"authorization line coverage: {percent:.2f}% (minimum {AUTH_MIN:.0f}%)")
     if percent + 1e-9 < AUTH_MIN:
         failed = True
+    for suffix, minimum in AUTH_CRITICAL.items():
+        matches = [info for name, info in files.items() if name.endswith(suffix)]
+        if len(matches) != 1:
+            print(f"missing coverage entry for {suffix}")
+            failed = True
+            continue
+        file_percent = float(matches[0]["summary"]["percent_covered"])
+        status = "ok" if file_percent + 1e-9 >= minimum else "below minimum"
+        print(f"critical {suffix}: {file_percent:.2f}% (minimum {minimum:.0f}%) {status}")
+        if status != "ok":
+            failed = True
     client_ip = next((info for name, info in files.items() if name.endswith(API_FILE)), None)
     if client_ip is None:
         print(f"missing coverage entry for {API_FILE}")

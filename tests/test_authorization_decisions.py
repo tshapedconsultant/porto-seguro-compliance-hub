@@ -308,6 +308,37 @@ def test_invoke_zero_arg_and_uninspectable_callables(tmp_path, monkeypatch):
     assert runtime.execute_guarded("predict_ebm", raw, {})["result"] == "predict_ebm"
 
 
+def test_get_runtime_logs_extra_workers_when_strict_is_off(tmp_path, monkeypatch, caplog):
+    """More than one worker is an error in the log. Startup still returns a runtime."""
+    import logging
+
+    import src.control_plane.runtime as runtime
+
+    runtime._default_runtime = None
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("CONTROL_PLANE_STRICT", raising=False)
+    monkeypatch.setenv("WEB_CONCURRENCY", "2")
+    for key in (
+        "UVICORN_WORKERS",
+        "WORKERS",
+        "CONTROL_PLANE_LEASE_DIR",
+        "STOP_FILE",
+        "REQUIRE_POLICIES_FILE",
+        "FLOW_LEGAL_EFFECT",
+        "REDACT_OUTPUT",
+        "INSTANCE_ID",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    try:
+        with caplog.at_level(logging.ERROR):
+            started = runtime.get_runtime()
+        assert started is runtime.get_runtime()
+        assert "CONTROL_PLANE_STRICT not set" in caplog.text
+        assert "workers=2" in caplog.text
+    finally:
+        runtime._default_runtime = None
+
+
 def test_get_runtime_refuses_multiple_workers_and_corrupt_policies(tmp_path, monkeypatch):
     import src.control_plane.runtime as runtime
 

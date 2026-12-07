@@ -32,6 +32,9 @@
 !.github/workflows/
 !.github/workflows/ci.yml
 
+!scripts/
+!scripts/coverage_gate.py
+
 # Local ML artifacts stay ignored (including quick sandbox + manifests/pickles)
 models/
 models/artifacts/

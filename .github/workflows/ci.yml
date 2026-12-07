@@ -32,7 +32,7 @@ jobs:
           pip install pytest pytest-cov pandas numpy
       - name: Governance and control-plane tests
         run: |
-          python -m pytest tests/test_dpia_workspace.py tests/test_control_plane.py tests/test_control_plane_security.py tests/test_api_security.py tests/test_import_surface.py tests/test_gdpr_evidence.py tests/test_monitoring_slos.py -q \
+          python -m pytest tests/test_dpia_workspace.py tests/test_control_plane.py tests/test_control_plane_security.py tests/test_authorization_decisions.py tests/test_api_security.py tests/test_import_surface.py tests/test_gdpr_evidence.py tests/test_monitoring_slos.py -q \
             --cov=src/control_plane --cov=src/governance --cov=api_server --cov=utils.client_ip \
             --cov-report=term-missing --cov-report=json:coverage.json
           python scripts/coverage_gate.py governance
